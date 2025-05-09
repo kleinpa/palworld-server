@@ -1,43 +1,79 @@
 load("@bazel_skylib//rules:build_test.bzl", "build_test")
-load("@rules_oci//oci:defs.bzl", "oci_image", "oci_load", "oci_push")
-load("@rules_pkg//:pkg.bzl", "pkg_tar")
-load("//:steamapps.bzl", "BUILD_palworld_dedicated_server")
+load("@palworld_dedicated_server//:defs.bzl", "BUILD_ID")
+load("@rules_img//img:image.bzl", "image_manifest")
+load("@rules_img//img:layer.bzl", "file_metadata", "image_layer")
+load("@rules_img//img:load.bzl", "image_load")
+load("@rules_img//img:push.bzl", "image_push")
 
-pkg_tar(
-    name = "palworld_server",
-    srcs = ["@palworld_dedicated_server//:files"],
-    modes = {"/Pal/Binaries/Linux/PalServer-Linux-Shipping": "0755"},
-    package_dir = "/opt/palworld",
-    symlinks = {"/opt/palworld/Pal/Binaries/Linux/steamclient.so": "/opt/palworld/linux64/steamclient.so"},
+_MTIME = "2000-01-01T00:00:00Z"
+_DEFAULT_METADATA = file_metadata(
+    mode = "0644",
+    mtime = _MTIME,
 )
 
-oci_image(
+platform(
+    name = "linux_amd64",
+    constraint_values = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:linux",
+    ],
+)
+
+image_layer(
+    name = "palworld_layer",
+    default_metadata = _DEFAULT_METADATA,
+    file_metadata = {
+        "/opt/palworld/Pal/Binaries/Linux/PalServer-Linux-Shipping": file_metadata(mode = "0755"),
+    },
+    srcs = {
+        "/opt/palworld/": "@palworld_dedicated_server",
+    },
+)
+
+image_layer(
+    name = "runtime_layer",
+    symlinks = {
+        "/opt/palworld/Pal/Binaries/Linux/steamclient.so": "/opt/palworld/linux64/steamclient.so",
+    },
+)
+
+image_manifest(
     name = "image",
-    base = "@palworld-server-debian",
+    base = "@debian",
+    cmd = [],
     entrypoint = [
         "/opt/palworld/Pal/Binaries/Linux/PalServer-Linux-Shipping",
         "Pal",
     ],
-    tars = [":palworld_server"],
+    layers = [
+        ":palworld_layer",
+        ":runtime_layer",
+    ],
+    platform = ":linux_amd64",
+)
+
+image_load(
+    name = "image_load",
+    image = ":image",
+    registry = "ghcr.io",
+    repository = "kleinpa/palworld-server",
+    tag = "bazel",
+)
+
+image_push(
+    name = "image_push",
+    image = ":image",
+    registry = "ghcr.io",
+    repository = "kleinpa/palworld-server",
+    tag_list = [
+        "latest",
+        "build{}".format(BUILD_ID),
+    ],
 )
 
 build_test(
-    name = "image_test",
-    targets = [":image"],
-)
-
-oci_load(
-    name = "image_tarball",
-    image = ":image",
-    repo_tags = ["palworld-server:bazel"],
-)
-
-oci_push(
-    name = "image_push",
-    image = ":image",
-    remote_tags = [
-        "latest",
-        "build{}".format(BUILD_palworld_dedicated_server),
+    name = "build_test",
+    targets = [
+        ":image",
     ],
-    repository = "ghcr.io/kleinpa/palworld-server",
 )
