@@ -47,7 +47,7 @@ spec:
         spec:
             containers:
                 - name: palworld
-                    image: ghcr.io/lanofdoom/palworld-server:latest
+                    image: ghcr.io/kleinpa/palworld-server:latest
                     ports:
                         - name: palworld
                             containerPort: 8211

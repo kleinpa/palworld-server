@@ -1,29 +1,34 @@
 load("@bazel_skylib//rules:build_test.bzl", "build_test")
+load("@palworld_dedicated_server//:defs.bzl", "BUILD_ID")
 load("@rules_oci//oci:defs.bzl", "oci_image", "oci_load", "oci_push")
-load("@rules_pkg//:pkg.bzl", "pkg_tar")
-load("//:steamapps.bzl", "BUILD_palworld_dedicated_server")
+load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
+load("@rules_steam//steam:defs.bzl", "steam_tar")
+
+steam_tar(
+    name = "palworld_layer",
+    package_dir = "/opt/palworld",
+    src = "@palworld_dedicated_server",
+)
 
 pkg_tar(
-    name = "palworld_server",
-    srcs = ["@palworld_dedicated_server//:files"],
-    modes = {"/Pal/Binaries/Linux/PalServer-Linux-Shipping": "0755"},
-    package_dir = "/opt/palworld",
-    symlinks = {"/opt/palworld/Pal/Binaries/Linux/steamclient.so": "/opt/palworld/linux64/steamclient.so"},
+    name = "runtime_layer",
+    package_dir = "/",
+    symlinks = {
+        "/opt/palworld/Pal/Binaries/Linux/steamclient.so": "/opt/palworld/linux64/steamclient.so",
+    },
 )
 
 oci_image(
     name = "image",
-    base = "@palworld-server-debian",
+    base = "@debian",
     entrypoint = [
         "/opt/palworld/Pal/Binaries/Linux/PalServer-Linux-Shipping",
         "Pal",
     ],
-    tars = [":palworld_server"],
-)
-
-build_test(
-    name = "image_test",
-    targets = [":image"],
+    tars = [
+        ":palworld_layer",
+        ":runtime_layer",
+    ],
 )
 
 oci_load(
@@ -37,7 +42,12 @@ oci_push(
     image = ":image",
     remote_tags = [
         "latest",
-        "build{}".format(BUILD_palworld_dedicated_server),
+        "build{}".format(BUILD_ID),
     ],
     repository = "ghcr.io/kleinpa/palworld-server",
+)
+
+build_test(
+    name = "build_test",
+    targets = [":image"],
 )

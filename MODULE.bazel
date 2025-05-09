@@ -1,25 +1,31 @@
-module(name = "palworld-server")
+module(name = "palworld_server")
 
 bazel_dep(name = "bazel_skylib", version = "1.9.2")
 bazel_dep(name = "rules_oci", version = "2.3.0")
 bazel_dep(name = "rules_pkg", version = "1.3.0")
 bazel_dep(name = "rules_steam")
-
 git_override(
     module_name = "rules_steam",
-    commit = "ca1d739b7045b5fc0057f49f7ad2c72f8450f872",
+    commit = "557a26e35af8948efc598a734c18f6efebcb193a",
     remote = "https://github.com/lanofdoom/rules_steam.git",
 )
 
-steamapps = use_extension("//:steamapps.bzl", "steamapps_bzlmod")
-use_repo(steamapps, "palworld_dedicated_server")
+# Refresh //:steam.lock.json with: bazel run @rules_steam//steam:update_lock
+steam = use_extension("@rules_steam//steam:extensions.bzl", "steam")
+steam.lock(file = "//:steam.lock.json")
+steam.app(
+    name = "palworld_dedicated_server",
+    app = 2394010,
+    executables = ["Pal/Binaries/Linux/PalServer-Linux-Shipping"],
+    os = "linux",
+)
+use_repo(steam, "palworld_dedicated_server")
 
 oci = use_extension("@rules_oci//oci:extensions.bzl", "oci")
-
 oci.pull(
-    name = "palworld-server-debian",
+    name = "debian",
+    digest = "sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2",
     image = "docker.io/library/debian",
     platforms = ["linux/amd64"],
-    digest = "sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2",
 )
-use_repo(oci, "palworld-server-debian", "palworld-server-debian_linux_amd64")
+use_repo(oci, "debian", "debian_linux_amd64")
