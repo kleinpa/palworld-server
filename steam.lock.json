@@ -1,0 +1,19 @@
+{
+  "palworld_dedicated_server": {
+    "appId": 2394010,
+    "branch": "public",
+    "os": "linux",
+    "arch": "64",
+    "buildId": 25247047,
+    "depots": [
+      {
+        "depotId": 1006,
+        "manifestId": "4559160656493359681"
+      },
+      {
+        "depotId": 2394012,
+        "manifestId": "7031055933861146620"
+      }
+    ]
+  }
+}
