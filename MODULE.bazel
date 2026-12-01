@@ -6,7 +6,7 @@ bazel_dep(name = "rules_img", version = "0.3.27")
 bazel_dep(name = "rules_steam")
 git_override(
     module_name = "rules_steam",
-    commit = "7d9d4ba3a4e03508b2262835b48708ce1a043a04",
+    commit = "046337d1d4416200a3e9c85fab025258d2627b62",
     remote = "https://github.com/lanofdoom/rules_steam.git",
 )
 
