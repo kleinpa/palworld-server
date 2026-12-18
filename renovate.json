@@ -29,13 +29,6 @@
         "pin",
         "digest"
       ]
-    },
-    {
-      "description": "Pinned to cleanup branch until merged to main",
-      "matchDepNames": [
-        "rules_steam"
-      ],
-      "enabled": false
     }
   ]
 }
