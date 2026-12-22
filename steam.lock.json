@@ -4,7 +4,7 @@
     "branch": "public",
     "os": "linux",
     "arch": "64",
-    "buildId": 27199143,
+    "buildId": 27406539,
     "depots": [
       {
         "depotId": 1006,
@@ -12,7 +12,7 @@
       },
       {
         "depotId": 2394012,
-        "manifestId": "3983503928244234837"
+        "manifestId": "2144810347239815758"
       }
     ]
   }
